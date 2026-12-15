@@ -2,12 +2,14 @@
 /**
  * Google Analytics 4 (gtag.js).
  *
- * El ID de medición se configura con la variable de entorno GA_MEASUREMENT_ID
- * (por ejemplo en Apache: SetEnv GA_MEASUREMENT_ID G-XXXXXXXXXX).
- * Como alternativa, puede definirse en un archivo .env en la raíz del sitio:
+ * Por defecto se usa el ID de medición G-44D78PH3V7, porque el hosting
+ * (cPanel de Hospedalia) no permite configurar variables de entorno.
+ * Si se desea cambiar, puede definirse GA_MEASUREMENT_ID en el entorno
+ * (por ejemplo en Apache: SetEnv GA_MEASUREMENT_ID G-XXXXXXXXXX) o en un
+ * archivo .env en la raíz del sitio:
  *   GA_MEASUREMENT_ID=G-XXXXXXXXXX
  *
- * Si la variable no está definida o no tiene un formato válido de GA4,
+ * Si el ID resultante no tiene un formato válido de GA4,
  * no se imprime ningún código de seguimiento.
  */
 $gaMeasurementId = getenv('GA_MEASUREMENT_ID');
@@ -39,7 +41,10 @@ if ($gaMeasurementId === '') {
     }
 }
 $gaMeasurementId = trim((string) $gaMeasurementId);
-if ($gaMeasurementId !== '' && preg_match('/^G-[A-Za-z0-9]+$/', $gaMeasurementId)) {
+if ($gaMeasurementId === '') {
+    $gaMeasurementId = 'G-44D78PH3V7';
+}
+if (preg_match('/^G-[A-Za-z0-9]+$/', $gaMeasurementId)) {
     $gaMeasurementIdEscaped = htmlspecialchars($gaMeasurementId, ENT_QUOTES, 'UTF-8');
 ?>
 	<!-- Google tag (gtag.js) -->
