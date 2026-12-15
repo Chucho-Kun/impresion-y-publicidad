@@ -18,15 +18,19 @@ Sitio web estático en PHP de Impresión y Publicidad (México), junto con dos a
 
 ## Backend REST (`restServer/`)
 
-- CodeIgniter 3 + `chriskacerguis/RestServer`, controlador frontal `restServer/index.php` (URLs como `restServer/index.php/Consultas/todos`). El `.htaccess` de `application/` bloquea el acceso directo a los archivos de la aplicación.
-- Controlador: `restServer/application/controllers/Consultas.php`.
+- **CodeIgniter 4** (migrado desde CI3 para PHP 8.4/8.2+), controlador frontal `restServer/index.php`; el home consume rutas limpias (`restServer/Consultas/categorias`, `restServer/Consultas/todos`) y también sigue funcionando `restServer/index.php/Consultas/...`. Existe además `restServer/public/index.php`. Rutas explícitas en `restServer/app/Config/Routes.php`.
+- Controlador: `restServer/app/Controllers/Consultas.php` (extiende `app/Controllers/RestController.php`, base propia que replica los helpers del antiguo RestServer).
   - `GET Consultas/categorias` devuelve texto plano separado por comas (no JSON); el frontend lo divide.
   - `GET Consultas/todos` devuelve filas JSON de la tabla `servicios` (`categoria`, `titulo`, `galeriaFotos`, ...).
   - Otros métodos (`registro_post`, `buscador_post`, etc.) pertenecen a una función separada de empleados/IMC y no están relacionados con el sitio público.
-- Las credenciales y el nombre de la base de datos están en `restServer/application/config/database.php` (versionado en este repositorio). No dupliques las credenciales en otros lugares ni las imprimas en logs. `ENVIRONMENT` es `development` por defecto a menos que se defina `CI_ENV` (ver `restServer/index.php`).
-- `restServer/application/config/rest.php`: la autenticación, claves, logging y límites de REST están deshabilitados por defecto.
+- Las credenciales y el nombre de la base de datos están en `restServer/app/Config/Database.php` (versionado en este repositorio). No dupliques las credenciales en otros lugares ni las imprimas en logs.
+- A diferencia de `webServices/`, en `restServer/` la autenticación, claves, logging y límites REST están deshabilitados (no usa filtro de API key).
 
 ## Directorios no relacionados / de terceros
 
-- `webServices/` es una API REST legacy independiente en CodeIgniter (tablas de clientes, facturación, juegos/usuarios; su configuración de BD difiere de `restServer`). Nada del sitio raíz la invoca.
+- `webServices/` es una API REST independiente en **CodeIgniter 4** (migrada desde CI3; tablas de clientes, facturación, juegos/usuarios; su configuración de BD difiere de `restServer`). Nada del sitio raíz la invoca.
+  - Entradas: `webServices/index.php` (compatibilidad con URLs antiguas `/webServices/index.php/Controlador/metodo/...`) y `webServices/public/index.php`.
+  - Rutas explícitas en `webServices/app/Config/Routes.php`; controladores en `app/Controllers`, modelos en `app/Models`, helpers en `app/Helpers`.
+  - API key y logging REST se replican con el filtro `app/Filters/ApiAuth.php` y `app/Config/RestApi.php` (`X-API-KEY`, tablas `keys`/`logs`, activados por defecto).
+  - Dependencias en `webServices/vendor` (Composer `codeigniter4/framework ^4.7`). Verifica con `php -l`, `php spark routes` desde `webServices/`, o sirviendo la raíz del repo y llamando `/webServices/index.php/...`.
 - `src/` y `shuffleMaster/` son copias de código fuente y recursos de demostración de la librería Shuffle.js (solo `shuffleMaster/` tiene su propia configuración de npm/Gulp/Jest); `test/` son scripts de sondeo del servidor (verificación de entorno PHP/Python/Perl/CGI), no pruebas del proyecto. No los ejecutes ni modifiques para cambios del sitio.

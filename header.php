@@ -288,16 +288,41 @@ function mostrando( valor = true ){ if( valor ){ $('.mostrado').parent().fadeIn(
 
 <script type="text/javascript">
 
+	// CodeIgniter 4 route first; fallback to index.php front controller (nginx without rewrites).
+	async function fetchRest( path, options = {} ) {
+		const candidates = [ `restServer/${path}`, `restServer/index.php/${path}` ];
+		let lastError;
+		for ( const url of candidates ) {
+			try {
+				const resp = await fetch( url, options );
+				if ( resp.ok ) { return resp; }
+				lastError = new Error( `HTTP ${resp.status} en ${url}` );
+			} catch ( e ) {
+				lastError = e;
+			}
+		}
+		throw lastError;
+	}
+
 	let servicios;
 
-	fetch( "restServer/index.php/Consultas/categorias" ,{
+	fetchRest( "Consultas/categorias" ,{
 		            method: "GET",
 		            headers: { "Content-Type": "application/json" }
 		            })
-					.then( resp => { return resp.text() } )
+					.then( resp => {
+						if ( ! resp.ok ) { throw new Error( 'Error al consultar categorias: ' + resp.status ); }
+						return resp.text();
+					} )
 					.then( raw => {	
 
-						menu  = raw.split(',');
+						raw = raw.trim();
+						try {
+							const parsed = JSON.parse( raw );
+							if ( typeof parsed === 'string' ) { raw = parsed; }
+						} catch ( e ) {}
+
+						menu = raw === '' ? [] : raw.split(',').map( op => op.trim() ).filter( op => op !== '' );
 						//console.log( menu );
 
 						for (var i = 0; i < menu.length; i++) {
@@ -319,7 +344,7 @@ function mostrando( valor = true ){ if( valor ){ $('.mostrado').parent().fadeIn(
 					})
 					.then( p => {
 
-							fetch( "restServer/index.php/Consultas/todos" ,{
+							fetchRest( "Consultas/todos" ,{
 		            		method: "GET",
 		            		headers: { "Content-Type": "application/json" }
 		            		})
