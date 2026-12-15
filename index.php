@@ -2,15 +2,7 @@
 <html lang="es-MX">
 <head>
 
-	<!-- Global site tag (gtag.js) - Google Analytics -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-169827432-1"></script>
-	<script>
-	  window.dataLayer = window.dataLayer || [];
-	  function gtag(){dataLayer.push(arguments);}
-	  gtag('js', new Date());
-
-	  gtag('config', 'UA-169827432-1');
-	</script>
+	<?php include __DIR__ . '/analytics.php'; ?>
 
 	  <meta http-equiv="Content-type" content="text/html;charset=UTF-8"/>
 	  <meta name="description" content="Todo para tus Campañas de Publicidad en la ciudad de México"/>
