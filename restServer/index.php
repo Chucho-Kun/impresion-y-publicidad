@@ -1,31 +1,20 @@
 <?php
 
-use CodeIgniter\Boot;
-use Config\Paths;
+/*
+ * Selector de backend REST.
+ *
+ * 'auto' -> CodeIgniter 4 en PHP >= 8.2, CodeIgniter 3 en PHP < 8.2.
+ * 'ci3'  -> Fuerza CodeIgniter 3 (URLs legacy: index.php/Consultas/...).
+ * 'ci4'  -> Fuerza CodeIgniter 4.
+ *
+ * Cambia solo esta variable si necesitas forzar un backend.
+ */
+$restServerBackend = 'auto';
 
-$minPhpVersion = '8.2';
-if (version_compare(PHP_VERSION, $minPhpVersion, '<')) {
-    $message = sprintf(
-        'Your PHP version must be %s or higher to run CodeIgniter. Current version: %s',
-        $minPhpVersion,
-        PHP_VERSION,
-    );
+$restServerBackend = strtolower($restServerBackend);
 
-    header('HTTP/1.1 503 Service Unavailable.', true, 503);
-    echo $message;
-
-    exit(1);
+if ($restServerBackend === 'auto') {
+    $restServerBackend = version_compare(PHP_VERSION, '8.2', '>=') ? 'ci4' : 'ci3';
 }
 
-define('FCPATH', __DIR__.DIRECTORY_SEPARATOR);
-
-if (getcwd().DIRECTORY_SEPARATOR !== FCPATH) {
-    chdir(FCPATH);
-}
-
-require FCPATH.'app/Config/Paths.php';
-$paths = new Paths();
-
-require $paths->systemDirectory.'/Boot.php';
-
-exit(Boot::bootWeb($paths));
+require __DIR__ . ($restServerBackend === 'ci4' ? '/index_ci4.php' : '/index_ci3.php');
