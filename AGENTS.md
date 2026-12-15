@@ -1,0 +1,32 @@
+# AGENTS.md
+
+Sitio web estático en PHP de Impresión y Publicidad (México), junto con dos aplicaciones REST independientes en CodeIgniter 3. No hay paso de build, manifiesto de paquetes ni suite de pruebas en la raíz del sitio.
+
+## Ejecución y verificación
+
+- Sirve la **raíz del repositorio** por HTTP (``php -S localhost:8000``); las páginas consumen URLs relativas, así que `file://` o servir un subdirectorio rompe los menús.
+- No hay pruebas automatizadas. Verifica los cambios con `php -l <archivo>` y cargando la(s) página(s) afectada(s) con el backend REST y los datos de MySQL de la tabla `servicios` disponibles.
+- No existe configuración de linter/formatter; mantén el estilo actual de PHP/HTML/JS en línea.
+
+## Estructura del sitio
+
+- `index.php` es la página de inicio; `header.php` y `footer.php` son los includes compartidos. `header.php` contiene todo el CSS/JS (incluido jQuery minificado en líneas largas) y renderiza dinámicamente el menú de escritorio y móvil.
+- Páginas de categoría: `btl.php`, `impresos.php`, `medios.php`, `promocionales.php`. Todas leen `?eleccion=` (los guiones se convierten en espacios) y filtran el arreglo JS compartido `servicios` con un `servicios[i].categoria` fijo (`BTL`, `IMPRESOS`, `MEDIOS`, `PROMOCIONALES`).
+- **Acoplamiento:** los enlaces del menú se construyen como ``${categoria.toLowerCase()}.php?eleccion=...`` en `header.php`. Un valor de categoría en la base de datos debe coincidir con el nombre de archivo de la página (en minúsculas) y con el filtro de esa página; agregar una categoría implica agregar ambos.
+- `impresos.php` hace POST de `{carpeta: servicios[i].galeriaFotos}` a `galeria/armadora.php`, que escanea recursivamente `galeria/<carpeta>/` relativo a la raíz del sitio y devuelve tablas HTML de galería. Las carpetas/archivos nuevos bajo `galeria/` se detectan automáticamente; no hay manifiesto que actualizar.
+- `slider/ip.php` se incrusta mediante un iframe con URL absoluta de producción en `index.php`. `demo.php`, `demo2.php`, `demo*.html`, `galeria*.html`, `galeria/ipNovo.php` son experimentos antiguos/duplicados, no puntos de entrada actuales.
+
+## Backend REST (`restServer/`)
+
+- CodeIgniter 3 + `chriskacerguis/RestServer`, controlador frontal `restServer/index.php` (URLs como `restServer/index.php/Consultas/todos`). El `.htaccess` de `application/` bloquea el acceso directo a los archivos de la aplicación.
+- Controlador: `restServer/application/controllers/Consultas.php`.
+  - `GET Consultas/categorias` devuelve texto plano separado por comas (no JSON); el frontend lo divide.
+  - `GET Consultas/todos` devuelve filas JSON de la tabla `servicios` (`categoria`, `titulo`, `galeriaFotos`, ...).
+  - Otros métodos (`registro_post`, `buscador_post`, etc.) pertenecen a una función separada de empleados/IMC y no están relacionados con el sitio público.
+- Las credenciales y el nombre de la base de datos están en `restServer/application/config/database.php` (versionado en este repositorio). No dupliques las credenciales en otros lugares ni las imprimas en logs. `ENVIRONMENT` es `development` por defecto a menos que se defina `CI_ENV` (ver `restServer/index.php`).
+- `restServer/application/config/rest.php`: la autenticación, claves, logging y límites de REST están deshabilitados por defecto.
+
+## Directorios no relacionados / de terceros
+
+- `webServices/` es una API REST legacy independiente en CodeIgniter (tablas de clientes, facturación, juegos/usuarios; su configuración de BD difiere de `restServer`). Nada del sitio raíz la invoca.
+- `src/` y `shuffleMaster/` son copias de código fuente y recursos de demostración de la librería Shuffle.js (solo `shuffleMaster/` tiene su propia configuración de npm/Gulp/Jest); `test/` son scripts de sondeo del servidor (verificación de entorno PHP/Python/Perl/CGI), no pruebas del proyecto. No los ejecutes ni modifiques para cambios del sitio.
