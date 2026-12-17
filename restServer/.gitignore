@@ -83,7 +83,7 @@ php_errors.log
 #-------------------------
 # Composer
 #-------------------------
-vendor/
+# vendor/ se versiona a propósito: producción se despliega con git sin ejecutar Composer.
 
 #-------------------------
 # IDE / Development Files
