@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Sitio web estático en PHP de Impresión y Publicidad (México), junto con dos aplicaciones REST independientes en CodeIgniter 3. No hay paso de build, manifiesto de paquetes ni suite de pruebas en la raíz del sitio.
+Sitio web estático en PHP de Impresión y Publicidad (México), junto con dos aplicaciones REST independientes en CodeIgniter 4. No hay paso de build, manifiesto de paquetes ni suite de pruebas en la raíz del sitio.
 
 ## Ejecución y verificación
 
@@ -18,13 +18,12 @@ Sitio web estático en PHP de Impresión y Publicidad (México), junto con dos a
 
 ## Backend REST (`restServer/`)
 
-- `restServer/index.php` es un selector de backend (`$restServerBackend = 'auto'`): con PHP >= 8.2 usa **CodeIgniter 4** (`index_ci4.php`, `app/`) y con PHP < 8.2 usa el runtime legacy **CodeIgniter 3** restaurado (`index_ci3.php`, `system/`, `application/`). Se puede forzar `'ci3'` o `'ci4'` en esa variable. El host productivo tenía PHP 7.3, por lo que CI3 sigue siendo necesario hasta que lo actualice.
-- El home consume `restServer/Consultas/categorias` y `restServer/Consultas/todos`, con fallback a `restServer/index.php/Consultas/...`; ambos backends aceptan las dos formas de URL. En CI4 las rutas están en `restServer/app/Config/Routes.php`; existe además `restServer/public/index.php`.
-- Controlador CI4: `restServer/app/Controllers/Consultas.php` (extiende `app/Controllers/RestController.php`, base propia que replica los helpers del antiguo RestServer). Controlador CI3: `restServer/application/controllers/Consultas.php`.
+- **CodeIgniter 4** (requiere PHP >= 8.2; producción usa PHP 8.4), controlador frontal `restServer/index.php`; el home consume rutas limpias (`restServer/Consultas/categorias`, `restServer/Consultas/todos`) y también sigue funcionando `restServer/index.php/Consultas/...`. Existe además `restServer/public/index.php`. Rutas explícitas en `restServer/app/Config/Routes.php`.
+- Controlador: `restServer/app/Controllers/Consultas.php` (extiende `app/Controllers/RestController.php`, base propia que replica los helpers del antiguo RestServer).
   - `GET Consultas/categorias` devuelve texto plano separado por comas (no JSON); el frontend lo divide.
   - `GET Consultas/todos` devuelve filas JSON de la tabla `servicios` (`categoria`, `titulo`, `galeriaFotos`, ...).
   - Otros métodos (`registro_post`, `buscador_post`, etc.) pertenecen a una función separada de empleados/IMC y no están relacionados con el sitio público.
-- Las credenciales y el nombre de la base de datos están en `restServer/app/Config/Database.php` y `restServer/application/config/database.php` (versionados en este repositorio; mantén ambos sincronizados). No dupliques las credenciales en otros lugares ni las imprimas en logs.
+- Las credenciales y el nombre de la base de datos están en `restServer/app/Config/Database.php` (versionado en este repositorio). No dupliques las credenciales en otros lugares ni las imprimas en logs.
 - A diferencia de `webServices/`, en `restServer/` la autenticación, claves, logging y límites REST están deshabilitados (no usa filtro de API key).
 
 ## Directorios no relacionados / de terceros
